@@ -1,199 +1,185 @@
 import { useEffect, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
-import { Check, GripVertical, Loader2, Menu } from "lucide-react";
+import { RotateCcw, Send } from "lucide-react";
 import Reveal from "./Reveal";
 
-const MIN_WIDTH = 240;
+// Both demos run entirely in the browser: they simulate the server so the behaviour is visible.
 
-const tutors = [
-  { course: "MAT 101", name: "Kwame A.", rate: 30 },
-  { course: "CSC 201", name: "Ama O.", rate: 35 },
-  { course: "ECO 105", name: "Yaw B.", rate: 25 },
-];
+const CAPACITY = 5;
+const REFILL_PER_SEC = 1;
 
-const ResizeDemo = () => {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; width: number } | null>(null);
-  const [width, setWidth] = useState<number | null>(null); // null = fill the card
-  const [measured, setMeasured] = useState(0);
+type LogLine = { id: number; text: string; ok: boolean };
 
+const RateLimitDemo = () => {
+  const [tokens, setTokens] = useState(CAPACITY);
+  const [log, setLog] = useState<LogLine[]>([]);
+  const tokensRef = useRef(CAPACITY);
+  const nextId = useRef(0);
+
+  // token bucket refills continuously up to capacity
   useEffect(() => {
-    const frame = frameRef.current;
-    if (!frame) return;
-    const observer = new ResizeObserver(([entry]) => setMeasured(Math.round(entry.contentRect.width)));
-    observer.observe(frame);
-    return () => observer.disconnect();
+    const timer = window.setInterval(() => {
+      tokensRef.current = Math.min(CAPACITY, tokensRef.current + REFILL_PER_SEC / 10);
+      setTokens(tokensRef.current);
+    }, 100);
+    return () => clearInterval(timer);
   }, []);
 
-  const clamp = (value: number) => Math.min(Math.max(value, MIN_WIDTH), wrapRef.current?.offsetWidth ?? value);
-
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { x: e.clientX, width: frameRef.current?.offsetWidth ?? 0 };
+  const send = () => {
+    const id = nextId.current++;
+    let line: LogLine;
+    if (tokensRef.current >= 1) {
+      tokensRef.current -= 1;
+      line = { id, ok: true, text: "GET /api/v1/orders → 200 OK" };
+    } else {
+      const retry = Math.ceil((1 - tokensRef.current) / REFILL_PER_SEC);
+      line = { id, ok: false, text: `GET /api/v1/orders → 429 Too Many Requests · Retry-After: ${retry}s` };
+    }
+    setTokens(tokensRef.current);
+    setLog((prev) => [line, ...prev].slice(0, 6));
   };
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (drag.current) setWidth(clamp(drag.current.width + e.clientX - drag.current.x));
-  };
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step = e.key === "ArrowLeft" ? -16 : e.key === "ArrowRight" ? 16 : 0;
-    if (!step) return;
-    e.preventDefault();
-    setWidth(clamp((frameRef.current?.offsetWidth ?? 0) + step));
-  };
-
-  const breakpoint = measured < 360 ? "1 column" : measured < 520 ? "2 columns" : "3 columns";
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <div className="flex w-full min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6">
       <div className="flex items-baseline justify-between gap-4">
-        <h3 className="font-semibold">Layouts that bend, not break</h3>
-        <span className="label tabular-nums">
-          {measured}px · {breakpoint}
-        </span>
+        <h3 className="font-semibold">Rate limits that protect, not punish</h3>
+        <span className="label tabular-nums">{Math.floor(tokens)} / {CAPACITY} tokens</span>
       </div>
-      <p className="mt-1 text-sm text-muted">Drag the handle. The card grid responds to its own width with container queries.</p>
+      <p className="mt-1 text-sm text-muted">
+        Click fast. A token bucket allows short bursts, then answers 429 with a Retry-After header while it refills
+        at {REFILL_PER_SEC} request per second.
+      </p>
 
-      <div ref={wrapRef} className="mt-5">
-        <div className="flex items-stretch" style={{ width: width ?? "100%", maxWidth: "100%" }}>
-          <div ref={frameRef} className="cq min-w-0 flex-1 rounded-l-lg border border-line bg-paper p-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">tutors</span>
-              <span className="cq-narrow text-muted">
-                <Menu className="h-4 w-4" />
+      <div className="mt-5 flex items-center gap-4">
+        <button type="button" onClick={send} className="btn-primary">
+          Send request <Send className="h-4 w-4" />
+        </button>
+        <div className="flex flex-1 gap-1.5" aria-hidden>
+          {Array.from({ length: CAPACITY }, (_, i) => {
+            const fill = Math.min(1, Math.max(0, tokens - i));
+            return (
+              <span key={i} className="h-3 flex-1 overflow-hidden rounded-sm bg-line">
+                <span className="block h-full bg-accent transition-[width] duration-100" style={{ width: `${fill * 100}%` }} />
               </span>
-              <span className="cq-wide gap-3 text-xs text-muted">
-                <span>Courses</span>
-                <span>Past questions</span>
-                <span>Sign in</span>
-              </span>
-            </div>
-            <div className="cq-grid mt-3">
-              {tutors.map((tutor) => (
-                <div key={tutor.course} className="rounded-md border border-line bg-surface p-2.5">
-                  <p className="font-mono text-[11px] text-accent">{tutor.course}</p>
-                  <p className="mt-1 text-sm font-medium">{tutor.name}</p>
-                  <p className="text-xs text-muted">GH₵{tutor.rate} / hr</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div
-            role="separator"
-            aria-orientation="vertical"
-            aria-label="Resize preview"
-            aria-valuenow={measured}
-            tabIndex={0}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={() => (drag.current = null)}
-            onKeyDown={onKeyDown}
-            className="flex w-5 shrink-0 cursor-ew-resize touch-none items-center justify-center rounded-r-lg border border-l-0 border-line bg-ink/5 text-muted transition hover:bg-accent hover:text-white"
-          >
-            <GripVertical className="h-4 w-4" />
-          </div>
+            );
+          })}
         </div>
       </div>
+
+      <pre
+        aria-live="polite"
+        className="mt-4 min-h-[10.5rem] flex-1 overflow-x-auto rounded-lg bg-neutral-950 px-4 py-3 font-mono text-xs leading-6 text-neutral-500"
+      >
+        {log.length === 0 && <span className="block">waiting for requests…</span>}
+        {log.map((line) => (
+          <span key={line.id} className={`block ${line.ok ? "text-emerald-400" : "text-amber-400"}`}>
+            {line.text}
+          </span>
+        ))}
+      </pre>
     </div>
   );
 };
 
-type Variant = "solid" | "outline";
-type Status = "idle" | "loading" | "done";
+type Step = { text: string; tone: "req" | "ok" | "warn" | "bad" };
 
-const ButtonDemo = () => {
-  const [variant, setVariant] = useState<Variant>("solid");
-  const [radius, setRadius] = useState(10);
-  const [disabled, setDisabled] = useState(false);
-  const [status, setStatus] = useState<Status>("idle");
+const IdempotencyDemo = () => {
+  const [useKey, setUseKey] = useState(true);
+  const [steps, setSteps] = useState<Step[]>([]);
+  const [orders, setOrders] = useState<number[]>([]);
+  const [busy, setBusy] = useState(false);
   const timers = useRef<number[]>([]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const run = () => {
-    setStatus("loading");
-    timers.current = [
-      window.setTimeout(() => setStatus("done"), 1200),
-      window.setTimeout(() => setStatus("idle"), 2600),
-    ];
+  const reset = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    setSteps([]);
+    setOrders([]);
+    setBusy(false);
   };
 
-  const props = [
-    `variant="${variant}"`,
-    `radius={${radius}}`,
-    status === "loading" && "loading",
-    disabled && "disabled",
-  ].filter(Boolean);
+  // the first response is lost on the way back, so the client retries the same request
+  const placeOrder = () => {
+    reset();
+    setBusy(true);
+    const key = "7f3c-a91e";
+    const header = useKey ? ` · Idempotency-Key: ${key}` : "";
+    const later = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
 
-  const look =
-    variant === "solid"
-      ? "bg-accent text-white hover:brightness-110"
-      : "border-2 border-accent text-accent hover:bg-accent/10";
+    setSteps([{ tone: "req", text: `POST /api/v1/orders${header}` }]);
+    later(600, () => {
+      setOrders([1042]);
+      setSteps((s) => [...s, { tone: "ok", text: "server: order #1042 created, card charged GH₵120" }]);
+    });
+    later(1200, () => setSteps((s) => [...s, { tone: "warn", text: "network: response lost, client times out" }]));
+    later(1900, () => setSteps((s) => [...s, { tone: "req", text: `retry POST /api/v1/orders${header}` }]));
+    later(2500, () => {
+      if (useKey) {
+        setSteps((s) => [...s, { tone: "ok", text: `server: key ${key} seen, replaying 201 for order #1042` }]);
+      } else {
+        setOrders([1042, 1043]);
+        setSteps((s) => [...s, { tone: "bad", text: "server: order #1043 created, card charged again" }]);
+      }
+      setBusy(false);
+    });
+  };
+
+  const toneClass = { req: "text-neutral-100", ok: "text-emerald-400", warn: "text-amber-400", bad: "text-red-400" };
+  const charged = orders.length * 120;
 
   return (
     <div className="flex w-full min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6">
-      <h3 className="font-semibold">Every state, designed</h3>
-      <p className="mt-1 text-sm text-muted">Press the button. Loading, success and disabled are part of the component, not an afterthought.</p>
+      <h3 className="font-semibold">Retries that never double-charge</h3>
+      <p className="mt-1 text-sm text-muted">
+        Networks drop responses and clients retry. Place an order with and without an idempotency key and compare
+        what the customer pays.
+      </p>
 
-      <div className="mt-5 flex min-h-[120px] flex-1 items-center justify-center rounded-lg border border-dashed border-line bg-paper p-6">
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={placeOrder} disabled={busy} className="btn-primary disabled:opacity-50">
+          Place order <Send className="h-4 w-4" />
+        </button>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          <input
+            type="checkbox"
+            checked={useKey}
+            disabled={busy}
+            onChange={(e) => setUseKey(e.target.checked)}
+            className="accent-[rgb(var(--accent))]"
+          />
+          send Idempotency-Key
+        </label>
         <button
           type="button"
-          onClick={run}
-          disabled={disabled || status !== "idle"}
-          aria-live="polite"
-          style={{ borderRadius: radius }}
-          className={`inline-flex min-w-[150px] items-center justify-center gap-2 px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed ${look} ${
-            disabled ? "opacity-40" : ""
-          }`}
+          onClick={reset}
+          aria-label="Reset demo"
+          className="ml-auto rounded-md p-2 text-muted transition hover:bg-ink/5 hover:text-ink"
         >
-          {status === "loading" && <Loader2 className="h-4 w-4 animate-spin" />}
-          {status === "done" && <Check className="h-4 w-4" />}
-          {status === "idle" ? "Book session" : status === "loading" ? "Booking…" : "Booked"}
+          <RotateCcw className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-3 sm:items-center">
-        <div className="flex rounded-md border border-line p-0.5 text-xs" role="group" aria-label="Variant">
-          {(["solid", "outline"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={variant === v}
-              onClick={() => setVariant(v)}
-              className={`flex-1 rounded px-2 py-1.5 transition ${variant === v ? "bg-ink text-paper" : "text-muted hover:text-ink"}`}
-            >
-              {v}
-            </button>
-          ))}
-        </div>
-        <label className="flex items-center gap-2 text-xs text-muted">
-          radius
-          <input
-            type="range"
-            min={0}
-            max={24}
-            value={radius}
-            onChange={(e) => setRadius(Number(e.target.value))}
-            className="w-full accent-[rgb(var(--accent))]"
-          />
-        </label>
-        <label className="flex items-center gap-2 text-xs text-muted">
-          <input
-            type="checkbox"
-            checked={disabled}
-            onChange={(e) => setDisabled(e.target.checked)}
-            className="accent-[rgb(var(--accent))]"
-          />
-          disabled
-        </label>
-      </div>
-
-      <pre className="mt-4 overflow-x-auto rounded-lg bg-ink px-4 py-3 font-mono text-xs leading-relaxed text-paper">
-        <code>
-          <span className="text-accent">{"<Button"}</span> {props.join(" ")}
-          <span className="text-accent">{">"}</span>Book session<span className="text-accent">{"</Button>"}</span>
-        </code>
+      <pre
+        aria-live="polite"
+        className="mt-4 min-h-[7.5rem] flex-1 overflow-x-auto rounded-lg bg-neutral-950 px-4 py-3 font-mono text-xs leading-6 text-neutral-500"
+      >
+        {steps.length === 0 && <span className="block">no requests yet…</span>}
+        {steps.map((step, i) => (
+          <span key={i} className={`block ${toneClass[step.tone]}`}>
+            {step.text}
+          </span>
+        ))}
       </pre>
+
+      <div className="mt-4 flex items-baseline justify-between gap-4 text-sm">
+        <span className="text-muted">
+          orders in database: <span className="font-mono text-ink">{orders.length ? orders.map((o) => `#${o}`).join(", ") : "none"}</span>
+        </span>
+        <span className={`font-mono tabular-nums ${orders.length > 1 ? "text-red-500" : "text-ink"}`}>
+          charged GH₵{charged}
+        </span>
+      </div>
     </div>
   );
 };
@@ -203,17 +189,17 @@ const Craft = () => {
     <section id="craft" className="border-t border-line py-24">
       <div className="container-page">
         <Reveal className="max-w-2xl">
-          <h2 className="section-title">Frontend is in the details</h2>
+          <h2 className="section-title">Backend is in the details</h2>
           <p className="mt-4 leading-relaxed text-muted">
-            Two small things I care about on every project — both are live, so try them.
+            Two things a good API gets right that users never notice until they go wrong. Both are live, so try them.
           </p>
         </Reveal>
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
-          <Reveal className="min-w-0">
-            <ResizeDemo />
+          <Reveal className="flex min-w-0">
+            <RateLimitDemo />
           </Reveal>
           <Reveal delay={0.08} className="flex min-w-0">
-            <ButtonDemo />
+            <IdempotencyDemo />
           </Reveal>
         </div>
       </div>

@@ -12,7 +12,6 @@ const links = [
   { id: "lab", label: "Lab" },
   { id: "experience", label: "Experience", wideOnly: true },
   { id: "education", label: "Education", wideOnly: true },
-  { id: "research", label: "Research" },
   { id: "contact", label: "Contact", wideOnly: true },
 ];
 
@@ -47,7 +46,7 @@ const Navbar = ({ darkMode, toggleDarkMode }: NavbarProps) => {
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line/70 bg-paper/80 backdrop-blur-md">
       <nav className="container-page flex h-16 items-center justify-between gap-3">
         <a href="#" className="flex items-baseline gap-3 whitespace-nowrap">
-          <span className="font-semibold tracking-tight">Enoch Hodo</span>
+          <span className="font-semibold tracking-tight">Peprah</span>
           <span className="label hidden xl:inline">Ghana · {time} GMT</span>
         </a>
         <div className="flex items-center gap-0.5">
@@ -70,7 +69,7 @@ const Navbar = ({ darkMode, toggleDarkMode }: NavbarProps) => {
             </a>
           ))}
           <a
-            href="/Enoch_Hodo_CV.pdf"
+            href="/Mensah_Peprah_Emmanuel_CV.pdf"
             target="_blank"
             rel="noopener noreferrer"
             className="ml-1 inline-flex items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-sm font-medium text-paper transition hover:bg-accent hover:text-white"

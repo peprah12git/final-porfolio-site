@@ -1,14 +1,13 @@
 import React, { useState } from "react";
-import { ArrowUpRight, Github, Linkedin, Mail, Twitter } from "lucide-react";
+import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
 import Reveal from "./Reveal";
 
 // Web3Forms keys are public by design (they ship in the browser bundle)
 const WEB3FORMS_ACCESS_KEY = "3ea6ba9c-c22b-4260-ba17-62302ae7e653";
 
 const socials = [
-  { href: "https://github.com/enochmakafui", label: "GitHub", icon: Github },
-  { href: "https://www.linkedin.com/in/enoch-hodo-686739237/", label: "LinkedIn", icon: Linkedin },
-  { href: "https://x.com/enoch_hodo", label: "X", icon: Twitter },
+  { href: "https://github.com/peprah12git", label: "GitHub", icon: Github },
+  { href: "https://www.linkedin.com/in/emmanuel-mensah-b768b92a2/", label: "LinkedIn", icon: Linkedin },
 ];
 
 const inputClass =
@@ -50,15 +49,15 @@ const Contact = () => {
         <Reveal>
           <h2 className="section-title">Let's talk</h2>
           <p className="mt-4 max-w-md leading-relaxed text-muted">
-            Hiring for a frontend role, planning a website, or reviewing my
-            graduate application? Send me a message and I'll reply within a day.
+            Hiring for a backend role or planning a project? Send me a message
+            and I'll reply within a day.
           </p>
           <a
-            href="mailto:enochhodo1@gmail.com"
+            href="mailto:peprahee.417@gmail.com"
             className="mt-8 inline-flex items-center gap-2 text-lg font-medium underline decoration-line decoration-2 underline-offset-4 transition hover:decoration-accent"
           >
             <Mail className="h-5 w-5" />
-            enochhodo1@gmail.com
+            peprahee.417@gmail.com
           </a>
           <div className="mt-6 flex gap-2">
             {socials.map(({ href, label, icon: Icon }) => (

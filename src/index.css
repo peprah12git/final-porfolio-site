@@ -54,32 +54,3 @@ html {
     @apply inline-flex items-center gap-2 rounded-lg border border-line px-5 py-3 text-sm font-medium transition hover:border-ink;
   }
 }
-
-/* Craft section: layout reacts to its own width, not the viewport */
-.cq {
-  container-type: inline-size;
-}
-.cq-grid {
-  display: grid;
-  gap: 0.5rem;
-  grid-template-columns: 1fr;
-}
-.cq-wide {
-  display: none;
-}
-@container (min-width: 360px) {
-  .cq-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container (min-width: 520px) {
-  .cq-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .cq-wide {
-    display: flex;
-  }
-  .cq-narrow {
-    display: none;
-  }
-}

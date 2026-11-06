@@ -7,7 +7,6 @@ import Craft from "./components/Craft";
 import Lab from "./components/Lab";
 import Experience from "./components/Experience";
 import Education from "./components/Education";
-import Research from "./components/Research";
 import Skills from "./components/Skills";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
@@ -37,7 +36,6 @@ function App() {
         <Lab />
         <Experience />
         <Education />
-        <Research />
         <Skills />
         <Contact />
       </main>

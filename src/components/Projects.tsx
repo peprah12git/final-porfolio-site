@@ -1,43 +1,74 @@
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import type { MotionValue } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Reveal from "./Reveal";
 
-const products = [
-  {
-    title: "Best Teach",
-    category: "Tutoring marketplace · installable web app",
-    description:
-      "University of Cape Coast students search a course code like MAT 101, book a verified student tutor who already passed it, and pay with MoMo. Free past questions, video courses and AI practice quizzes help between sessions.",
-    built: [
-      "Booking flow as a state machine — requested, accepted, paid, in progress, completed — with countdowns at each step",
-      "One account, two dashboards: students learn, tutors teach, with a switch between them",
-      "Paystack checkout that only marks a booking paid after the server verifies it",
-      "Mobile-first PWA with light and dark themes, made for students on phones",
-    ],
-    stack: ["React 19", "TypeScript", "TanStack Query", "React Router", "React Hook Form", "Zod", "Tailwind v4", "Supabase"],
-    screens: ["/projects/bestteach-home.jpg", "/projects/bestteach-courses.jpg"],
-    tint: "#1e3a8a",
-    url: "https://best-teach.vercel.app/",
-    domain: "best-teach.vercel.app",
-  },
+type Product = {
+  title: string;
+  category: string;
+  description: string;
+  built: { heading: string; items: string[] }[];
+  stack: string[];
+  tint: string;
+  diagram: { title: string; steps: string[]; chips: string[] };
+};
+
+const products: Product[] = [
   {
     title: "GasUp",
-    category: "On-demand delivery · customer, rider and admin apps",
+    category: "LPG delivery platform · Spring Boot backend and Flutter app",
     description:
-      "Order a cooking-gas refill from your phone. A verified rider picks up the empty cylinder, gets it refilled and brings it back to your door.",
+      "Customers order LPG gas refills from their phones; delivery riders sign up, get verified and handle the deliveries. I built the backend and the cross-platform mobile app.",
     built: [
-      "Three apps in one codebase — customer ordering, rider jobs and an admin console — behind role-based routes",
-      "Live GPS and Leaflet maps: the delivery address comes from the device and distances from the rider's position",
-      "Rider job flow: offers, accept or back out, then pickup, refill and delivery stages with earnings",
-      "Rider onboarding with document upload and verification states",
+      {
+        heading: "Backend — Java 21, Spring Boot 3, PostgreSQL/PostGIS",
+        items: [
+          "50+ REST endpoints and 13 JPA entities covering customer, rider and admin roles",
+          "A 7-state order lifecycle with server-side transition guards enforced per role",
+          "Geofence-based dynamic pricing with PostGIS spatial queries, plus automatic detection of overlapping zones",
+          "Rider onboarding and moderation (Cloudinary uploads, verify, suspend, reinstate) and PostGIS \"nearby riders\" search",
+          "Schema evolved through 16 Flyway migrations without breaking existing data; multi-stage Docker build with health checks",
+        ],
+      },
+      {
+        heading: "Mobile app — Flutter, Dart, Riverpod",
+        items: [
+          "Customer ordering end to end: cylinder selection, price quotes, Google Maps address picking with live location, tracking and cancellation",
+          "OTP sign-in, secure token storage, automatic token refresh and password-reset deep links",
+          "Feature-based architecture with Riverpod, a shared Dio layer, GetIt and Freezed models across ~19,000 lines of Dart, with unit and widget tests",
+        ],
+      },
     ],
-    stack: ["React 19", "TypeScript", "TanStack Query", "React Router", "Leaflet", "React Hook Form", "Tailwind v4"],
-    screens: ["/projects/gasup-onboarding.jpg", "/projects/gasup-login.jpg"],
+    stack: ["Java 21", "Spring Boot 3", "PostgreSQL / PostGIS", "Redis", "Flyway", "Docker", "Cloudinary", "Flutter", "Dart", "Riverpod"],
     tint: "#06371F",
-    url: "https://gas-up-eight.vercel.app/",
-    domain: "gas-up-eight.vercel.app",
+    diagram: {
+      title: "Order lifecycle",
+      steps: ["Quote", "Create", "Accept / reject", "Pickup", "In transit", "Arrival", "Completed / cancelled"],
+      chips: ["guards per role", "PostGIS pricing", "16 migrations"],
+    },
+  },
+  {
+    title: "AWS Cloud & DevOps",
+    category: "Infrastructure as code · CI/CD",
+    description:
+      "End-to-end cloud infrastructure provisioned entirely through code, with automated pipelines and no manual console setup.",
+    built: [
+      {
+        heading: "What I built",
+        items: [
+          "Infrastructure as code with CloudFormation (including nested stacks with GitSync) and AWS SAM, provisioning ECS, VPC, RDS and DynamoDB",
+          "CI/CD with GitHub Actions authenticating through OIDC federation, so no environment holds long-lived AWS credentials",
+          "Containerised services on ECS Fargate from Amazon ECR, released with CodeDeploy blue/green deployments for zero downtime",
+          "RDS PostgreSQL, ElastiCache Redis and DynamoDB, with credentials kept in AWS Secrets Manager",
+        ],
+      },
+    ],
+    stack: ["AWS", "CloudFormation", "AWS SAM", "ECS Fargate", "ECR", "CodeDeploy", "GitHub Actions", "Docker"],
+    tint: "#1f2a44",
+    diagram: {
+      title: "Release pipeline",
+      steps: ["git push", "GitHub Actions", "OIDC → AWS", "Image to ECR", "CodeDeploy blue/green", "ECS Fargate"],
+      chips: ["RDS PostgreSQL", "ElastiCache Redis", "DynamoDB", "Secrets Manager"],
+    },
   },
 ];
 
@@ -74,38 +105,42 @@ const clientSites = [
   },
 ];
 
-const Phone = ({ src, alt, y, rotate }: { src: string; alt: string; y: MotionValue<number>; rotate: number }) => (
-  <motion.div
-    style={{ y, rotate }}
-    whileHover={{ scale: 1.04, rotate: 0 }}
-    className="w-[40%] max-w-[210px] rounded-[1.9rem] bg-neutral-950 p-[5px] shadow-2xl shadow-black/40"
+// a vertical flow of steps that lights up one by one as it scrolls into view
+const FlowDiagram = ({ tint, diagram }: { tint: string; diagram: Product["diagram"] }) => (
+  <div
+    className="relative flex flex-col justify-center overflow-hidden rounded-2xl p-6 text-white sm:p-10"
+    style={{ backgroundColor: tint }}
   >
-    <img src={src} alt={alt} loading="lazy" className="aspect-[390/844] w-full rounded-[1.6rem] object-cover object-top" />
-  </motion.div>
-);
-
-// two phones drifting in opposite directions as the panel scrolls past
-const PhonePair = ({ title, screens, tint, url }: { title: string; screens: string[]; tint: string; url: string }) => {
-  const ref = useRef<HTMLAnchorElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const up = useTransform(scrollYProgress, [0, 1], [50, -50]);
-  const down = useTransform(scrollYProgress, [0, 1], [-30, 30]);
-
-  return (
-    <a
-      ref={ref}
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Open ${title}`}
-      className="relative flex aspect-square items-center justify-center gap-4 overflow-hidden rounded-2xl px-6 sm:aspect-[6/5] sm:gap-6"
-      style={{ backgroundColor: tint }}
+    <p className="font-mono text-xs uppercase tracking-widest text-white/50">{diagram.title}</p>
+    <motion.ol
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ staggerChildren: 0.12 }}
+      className="mt-6 space-y-1"
     >
-      <Phone src={screens[0]} alt={`${title} screen`} y={up} rotate={-3} />
-      <Phone src={screens[1]} alt={`${title} second screen`} y={down} rotate={3} />
-    </a>
-  );
-};
+      {diagram.steps.map((step, i) => (
+        <motion.li
+          key={step}
+          variants={{ hidden: { opacity: 0, x: -10 }, show: { opacity: 1, x: 0, transition: { duration: 0.4 } } }}
+        >
+          <div className="flex items-center gap-3 rounded-lg border border-white/15 bg-white/[0.06] px-4 py-2.5 font-mono text-sm">
+            <span className="tabular-nums text-white/40">{String(i + 1).padStart(2, "0")}</span>
+            {step}
+          </div>
+          {i < diagram.steps.length - 1 && <ArrowDown aria-hidden className="mx-auto my-0.5 h-3.5 w-3.5 text-white/35" />}
+        </motion.li>
+      ))}
+    </motion.ol>
+    <ul className="mt-6 flex flex-wrap gap-2">
+      {diagram.chips.map((chip) => (
+        <li key={chip} className="rounded-full border border-white/20 px-3 py-1 font-mono text-xs text-white/70">
+          {chip}
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
 const Projects = () => {
   return (
@@ -125,24 +160,24 @@ const Projects = () => {
                   <h3 className="mt-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{project.title}</h3>
                   <p className="mt-4 leading-relaxed text-muted">{project.description}</p>
 
-                  <h4 className="mt-8 text-sm font-semibold">What I built</h4>
-                  <ul className="mt-3 space-y-2.5">
-                    {project.built.map((item) => (
-                      <li key={item} className="flex gap-3 leading-relaxed text-muted">
-                        <span className="mt-2.5 h-px w-3 shrink-0 bg-accent" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
+                  {project.built.map((group) => (
+                    <div key={group.heading}>
+                      <h4 className="mt-8 text-sm font-semibold">{group.heading}</h4>
+                      <ul className="mt-3 space-y-2.5">
+                        {group.items.map((item) => (
+                          <li key={item} className="flex gap-3 leading-relaxed text-muted">
+                            <span className="mt-2.5 h-px w-3 shrink-0 bg-accent" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
 
                   <p className="mt-6 font-mono text-xs leading-6 text-muted">{project.stack.join(" / ")}</p>
-
-                  <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn-secondary mt-8">
-                    {project.domain} <ArrowUpRight className="h-4 w-4" />
-                  </a>
                 </div>
 
-                <PhonePair title={project.title} screens={project.screens} tint={project.tint} url={project.url} />
+                <FlowDiagram tint={project.tint} diagram={project.diagram} />
               </article>
             </Reveal>
           ))}

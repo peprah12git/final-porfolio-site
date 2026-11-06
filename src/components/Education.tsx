@@ -2,28 +2,17 @@ import { motion } from "framer-motion";
 import { Award, ArrowUpRight, GraduationCap, Users } from "lucide-react";
 import Reveal from "./Reveal";
 
-const honours = [
-  { title: "Best Graduating Computer Science Student", detail: "University of Cape Coast" },
-  { title: "Dean's Award for Academic Excellence", detail: "2023/2024 and 2024/2025" },
-  {
-    title: "AWS Certified Cloud Practitioner",
-    detail: "Verified on Credly",
-    url: "https://www.credly.com/badges/5226e4e4-3eeb-4ed7-bb46-ae089d1e5af5/public_url",
-  },
+const honours: { title: string; detail: string; url?: string }[] = [
+  { title: "AWS Certified Cloud Practitioner", detail: "Amazon Web Services" },
+  { title: "Foundations of Cybersecurity", detail: "Google" },
+  { title: "AI Career Essentials (AiCE)", detail: "ALX" },
+  { title: "Oracle Data Management Foundations Associate", detail: "Oracle" },
 ];
 
-const teaching = [
-  {
-    title: "Graduate Teaching Assistant",
-    detail: "Tutorials for 350+ students in Discrete Mathematics, Algorithms and Numerical Analysis",
-  },
+const leadership = [
   {
     title: "Lead, Front-End Web Development Club",
     detail: "Computer Science and IT Students' Association — ran free weekend tutorials and mentored peers",
-  },
-  {
-    title: "Student Peer Academic Tutor",
-    detail: "Volunteered weekends teaching juniors Algorithms, Calculus and Programming Techniques",
   },
 ];
 
@@ -51,35 +40,18 @@ const Education = () => {
 
             <div className="mt-10 flex flex-wrap items-end gap-x-10 gap-y-6">
               <div>
-                <p className="text-5xl font-semibold tracking-tight">
-                  3.63<span className="text-2xl text-paper/50"> / 4.0</span>
-                </p>
-                <p className="mt-1 text-sm text-paper/60">Cumulative GPA</p>
-              </div>
-              <div>
                 <p className="inline-flex rounded-md bg-accent px-3 py-1.5 text-sm font-semibold text-white">
-                  First-Class Honours
+                  Second Class Upper
                 </p>
-                <p className="mt-2 text-sm text-paper/60">Highest degree classification</p>
+                <p className="mt-2 text-sm text-paper/60">Degree classification</p>
               </div>
-            </div>
-
-            <div className="mt-10 border-t border-paper/15 pt-6 lg:mt-auto">
-              <p className="font-mono text-xs text-paper/60">Subjects I now teach</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {["Discrete Mathematics", "Algorithms", "Numerical Analysis"].map((subject) => (
-                  <li key={subject} className="rounded-md border border-paper/20 px-3 py-1.5 text-sm">
-                    {subject}
-                  </li>
-                ))}
-              </ul>
             </div>
           </Reveal>
 
           <div className="space-y-6">
             <Reveal className="rounded-2xl border border-line bg-surface p-6">
               <h3 className="flex items-center gap-2 text-sm font-semibold">
-                <Award className="h-4 w-4 text-accent" /> Awards and certification
+                <Award className="h-4 w-4 text-accent" /> Certifications
               </h3>
               <motion.ul
                 initial="hidden"
@@ -106,7 +78,7 @@ const Education = () => {
 
             <Reveal delay={0.08} className="rounded-2xl border border-line bg-surface p-6">
               <h3 className="flex items-center gap-2 text-sm font-semibold">
-                <Users className="h-4 w-4 text-accent" /> Teaching and leadership
+                <Users className="h-4 w-4 text-accent" /> Leadership
               </h3>
               <motion.ul
                 initial="hidden"
@@ -115,7 +87,7 @@ const Education = () => {
                 transition={{ staggerChildren: 0.1 }}
                 className="mt-4 divide-y divide-line"
               >
-                {teaching.map((item) => (
+                {leadership.map((item) => (
                   <motion.li key={item.title} variants={listItem} className="py-3 first:pt-0 last:pb-0">
                     <p className="font-medium">{item.title}</p>
                     <p className="text-sm leading-relaxed text-muted">{item.detail}</p>

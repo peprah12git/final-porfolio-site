@@ -2,39 +2,37 @@ import { useRef } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import Reveal from "./Reveal";
 
-const experiences = [
+type Role = { title: string; company: string; period?: string; points: string[] };
+
+const experiences: Role[] = [
   {
-    title: "Graduate Teaching Assistant",
-    company: "University of Cape Coast",
+    title: "Backend Engineer",
+    company: "AmaliTech Ghana",
     period: "Nov 2025 — Present",
     points: [
-      "Lead tutorial and problem-solving sessions for 350+ students in Discrete Mathematics, Algorithms and Numerical Analysis",
-      "Give one-on-one support and grade assignments and quizzes with timely feedback",
+      "Design and build scalable backend systems and REST APIs in Java and Spring Boot across client-facing and internal projects",
+      "Built a fail-fast 4-gate validation pipeline that catches 95% of data inconsistencies before they reach production dashboards",
+      "Built a SharePoint sync engine on the Microsoft Graph API that diffs score sheets against prior versions, cutting manual reconciliation time by 90%",
+      "Streamed real-time pipeline progress over Server-Sent Events, so admins see each gate pass or fail instead of a blocking spinner",
     ],
   },
   {
-    title: "Front-End Web Developer",
-    company: "TST Labs",
-    period: "Dec 2024 — Aug 2025",
+    title: "Software Engineer & Skills Trainer",
+    company: "Nexton IT Solution",
+    period: "Present",
     points: [
-      "Built user-centred interfaces with UI/UX designers and integrated them with back-end developers' APIs",
-      "Shipped on schedule through testing, debugging and SEO work that improved search visibility",
+      "Teach students electronics and robotics, bridging the gap between classroom theory and hands-on building",
+      "Spark students' interest in technology through practical projects they can build themselves",
     ],
   },
   {
-    title: "Front-End Developer",
-    company: "Ornama Studios",
-    period: "Aug 2023 — Oct 2025",
+    title: "Frontend Developer",
+    company: "Code Coast Central Tech Hub",
+    period: "Sep 2023 — Dec 2024",
     points: [
-      "Built an e-commerce site that lifted the client's sales 20% within a month of launch",
-      "Built the Ornama Studios website and lead-generating landing pages for client companies with React and Next.js",
+      "Built and maintained responsive UI components from design mockups",
+      "Integrated REST APIs alongside backend engineers, with correct data rendering and error handling",
     ],
-  },
-  {
-    title: "Front-End Intern",
-    company: "Plugnom Solutions",
-    period: "Oct 2023 — Dec 2023",
-    points: ["Developed and tested user interfaces in HTML, CSS and JavaScript before launch"],
   },
 ];
 
@@ -49,7 +47,7 @@ const Experience = () => {
         <Reveal>
           <h2 className="section-title">Experience</h2>
           <p className="mt-4 leading-relaxed text-muted">
-            Building for clients since 2023, alongside a degree and now teaching.
+            Backend engineering today, with a frontend background behind it.
           </p>
         </Reveal>
 
@@ -69,15 +67,17 @@ const Experience = () => {
                     <h3 className="font-semibold">
                       {exp.title} <span className="font-normal text-muted">· {exp.company}</span>
                     </h3>
-                    <span className="label tabular-nums">{exp.period}</span>
+                    {exp.period && <span className="label tabular-nums">{exp.period}</span>}
                   </div>
-                  <ul className="mt-3 space-y-1.5">
-                    {exp.points.map((point) => (
-                      <li key={point} className="leading-relaxed text-muted">
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
+                  {exp.points.length > 0 && (
+                    <ul className="mt-3 space-y-1.5">
+                      {exp.points.map((point) => (
+                        <li key={point} className="leading-relaxed text-muted">
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </Reveal>
               </li>
             ))}

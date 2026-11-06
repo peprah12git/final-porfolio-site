@@ -1,18 +1,19 @@
 import Reveal from "./Reveal";
 
 const tools = [
-  { name: "React + TypeScript", use: "Component architecture, typed props and typed API data", where: "Everything here" },
-  { name: "Tailwind CSS", use: "Design tokens, dark mode and responsive layouts", where: "Everything here" },
-  { name: "TanStack Query", use: "Server state, caching and background refetching", where: "Best Teach, GasUp" },
-  { name: "React Router", use: "Nested layouts and role-based route guards", where: "Best Teach, GasUp" },
-  { name: "React Hook Form", use: "Sign-up, booking and onboarding forms, with Zod validation", where: "Best Teach, GasUp" },
-  { name: "Leaflet", use: "Maps, live GPS position and distance", where: "GasUp" },
-  { name: "Python", use: "Computer vision scripts and data work", where: "Hand tracking, object detection" },
-  { name: "OpenCV, MediaPipe, YOLOv8", use: "Real-time hand tracking and object detection from a webcam", where: "The lab" },
-  { name: "Next.js", use: "Marketing sites with fast first loads", where: "Ornama Studios" },
-  { name: "Framer Motion", use: "Scroll reveals and page transitions", where: "ARXYN, this site" },
-  { name: "Supabase, Paystack", use: "Data and payments wired into the frontend", where: "Best Teach" },
-  { name: "Node.js, Express, MongoDB", use: "Enough backend to build and debug the APIs I call", where: "When needed" },
+  { name: "Java", use: "Typed, object-oriented backend code", where: "Backend" },
+  { name: "Spring Boot", use: "REST APIs and services, with Spring Security, Spring AOP and Hibernate/JPA", where: "Backend" },
+  { name: "PostgreSQL / PostGIS", use: "Relational data and spatial queries for pricing zones and nearby riders", where: "Data" },
+  { name: "MySQL, SQLite, Redis", use: "Other stores, and Redis for caching", where: "Data" },
+  { name: "JUnit 5, Mockito, JMeter", use: "Unit tests, mocks and load testing", where: "Testing" },
+  { name: "Python", use: "Scripting, automation and computer vision", where: "Backend" },
+  { name: "JavaScript", use: "Web frontends and the browser side of the APIs I build", where: "Web" },
+  { name: "Dart, Flutter", use: "Cross-platform mobile apps from one codebase", where: "Mobile" },
+  { name: "Docker", use: "Multi-stage builds and Compose for local Postgres, Redis and app", where: "DevOps" },
+  { name: "AWS", use: "ECS Fargate, ECR, RDS, CloudFormation, IAM and Secrets Manager", where: "Cloud" },
+  { name: "GitHub Actions, CodeDeploy", use: "CI/CD with OIDC and blue/green releases", where: "DevOps" },
+  { name: "Terraform", use: "Cloud infrastructure defined as code", where: "DevOps" },
+  { name: "Kubernetes", use: "Deploying and scaling containerised services", where: "DevOps" },
 ];
 
 const Skills = () => {
@@ -22,7 +23,7 @@ const Skills = () => {
         <Reveal>
           <h2 className="section-title">Toolkit</h2>
           <p className="mt-4 leading-relaxed text-muted">
-            What I reach for, what I use it for, and where you can see it.
+            The languages, frameworks and infrastructure tools I work with.
           </p>
         </Reveal>
 
@@ -32,7 +33,7 @@ const Skills = () => {
               <tr className="border-b border-line">
                 <th className="pb-3 font-normal">Tool</th>
                 <th className="hidden pb-3 font-normal sm:table-cell">Used for</th>
-                <th className="pb-3 text-right font-normal">Where</th>
+                <th className="pb-3 text-right font-normal">Area</th>
               </tr>
             </thead>
             <tbody>
