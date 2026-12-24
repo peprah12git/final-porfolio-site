@@ -28,7 +28,7 @@ const toneClass = {
   dim: "text-neutral-500",
 };
 
-const Hero = () => {
+const Hero = ({ onOpenCv }: { onOpenCv: () => void }) => {
   return (
     <section className="container-page pb-20 pt-32 sm:pb-28 sm:pt-40">
       <motion.div
@@ -105,9 +105,9 @@ const Hero = () => {
           <a href="#work" className="btn-primary">
             See the work <ArrowDown className="h-4 w-4" />
           </a>
-          <a href="/Mensah_Peprah_Emmanuel_CV.pdf" target="_blank" rel="noopener noreferrer" className="btn-secondary">
-            Download CV <Download className="h-4 w-4" />
-          </a>
+          <button type="button" onClick={onOpenCv} className="btn-secondary">
+            View CV <Download className="h-4 w-4" />
+          </button>
         </div>
       </motion.div>
 

@@ -10,11 +10,14 @@ import Education from "./components/Education";
 import Skills from "./components/Skills";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import DocModal from "./components/DocModal";
 
 function App() {
   const [darkMode, setDarkMode] = useState(() =>
     document.documentElement.classList.contains("dark")
   );
+
+  const [cvOpen, setCvOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
@@ -28,9 +31,9 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen">
-      <Navbar darkMode={darkMode} toggleDarkMode={() => setDarkMode(!darkMode)} />
+      <Navbar darkMode={darkMode} toggleDarkMode={() => setDarkMode(!darkMode)} onOpenCv={() => setCvOpen(true)} />
       <main>
-        <Hero />
+        <Hero onOpenCv={() => setCvOpen(true)} />
         <Projects />
         <Craft />
         <Lab />
@@ -40,6 +43,13 @@ function App() {
         <Contact />
       </main>
       <Footer />
+      <DocModal
+        open={cvOpen}
+        onClose={() => setCvOpen(false)}
+        url="/Mensah_Peprah_Emmanuel_CV.pdf"
+        title="CV"
+        subtitle="Mensah Peprah Emmanuel • PDF"
+      />
     </div>
     </MotionConfig>
   );

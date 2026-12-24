@@ -1,9 +1,13 @@
 import React, { useState } from "react";
-import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Github, Linkedin, Mail } from "lucide-react";
 import Reveal from "./Reveal";
 
 // Web3Forms keys are public by design (they ship in the browser bundle)
 const WEB3FORMS_ACCESS_KEY = "3ea6ba9c-c22b-4260-ba17-62302ae7e653";
+
+// Your Calendly scheduling link, e.g. "https://calendly.com/your-name/30min".
+// While this is empty, the booking tab is hidden and only the form shows.
+const CALENDLY_URL = "https://calendly.com/peprahee-417/30min";
 
 const socials = [
   { href: "https://github.com/peprah12git", label: "GitHub", icon: Github },
@@ -15,6 +19,7 @@ const inputClass =
 
 const Contact = () => {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const [mode, setMode] = useState<"book" | "message">(CALENDLY_URL ? "book" : "message");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -76,6 +81,39 @@ const Contact = () => {
         </Reveal>
 
         <Reveal delay={0.1}>
+          {CALENDLY_URL && (
+            <div role="tablist" className="mb-5 inline-flex rounded-lg border border-line p-1 text-sm">
+              {([
+                ["book", "Book a call"],
+                ["message", "Send a message"],
+              ] as const).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === key}
+                  onClick={() => setMode(key)}
+                  className={`flex items-center gap-2 rounded-md px-4 py-2 transition ${
+                    mode === key ? "bg-ink text-paper" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {key === "book" && <CalendarDays className="h-4 w-4" />}
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {CALENDLY_URL && mode === "book" ? (
+            <div className="overflow-hidden rounded-lg border border-line">
+              <iframe
+                title="Book a call with me on Calendly"
+                src={`${CALENDLY_URL}?hide_gdpr_banner=1`}
+                className="h-[660px] w-full"
+                loading="lazy"
+              />
+            </div>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <input
@@ -122,6 +160,7 @@ const Contact = () => {
               )}
             </div>
           </form>
+          )}
         </Reveal>
       </div>
     </section>

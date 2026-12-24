@@ -17,6 +17,15 @@ const experiences: Role[] = [
     ],
   },
   {
+    title: "AI Training Contractor (Video Annotation)",
+    company: "Micro · Individual contractor",
+    period: "Sep 2026 — Oct 2026",
+    points: [
+      "Watched video of robots performing everyday manipulation tasks, such as opening bags, picking up objects, closing zips and building structures, and labelled each action against the project's given parameters to produce training data for AI models",
+      "Followed detailed annotation guidelines to keep labels accurate and consistent",
+    ],
+  },
+  {
     title: "Software Engineer & Skills Trainer",
     company: "Nexton IT Solution",
     period: "Present",

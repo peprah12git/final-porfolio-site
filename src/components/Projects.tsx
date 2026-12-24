@@ -1,5 +1,6 @@
-import { motion } from "framer-motion";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowDown, ArrowUpRight, ChevronDown } from "lucide-react";
 import Reveal from "./Reveal";
 
 type Product = {
@@ -15,9 +16,9 @@ type Product = {
 const products: Product[] = [
   {
     title: "GasUp",
-    category: "LPG delivery platform · Spring Boot backend and Flutter app",
+    category: "LPG delivery platform · Spring Boot backend",
     description:
-      "Customers order LPG gas refills from their phones; delivery riders sign up, get verified and handle the deliveries. I built the backend and the cross-platform mobile app.",
+      "Customers order LPG gas refills from their phones; delivery riders sign up, get verified and handle the deliveries. I built the backend.",
     built: [
       {
         heading: "Backend — Java 21, Spring Boot 3, PostgreSQL/PostGIS",
@@ -29,21 +30,40 @@ const products: Product[] = [
           "Schema evolved through 16 Flyway migrations without breaking existing data; multi-stage Docker build with health checks",
         ],
       },
-      {
-        heading: "Mobile app — Flutter, Dart, Riverpod",
-        items: [
-          "Customer ordering end to end: cylinder selection, price quotes, Google Maps address picking with live location, tracking and cancellation",
-          "OTP sign-in, secure token storage, automatic token refresh and password-reset deep links",
-          "Feature-based architecture with Riverpod, a shared Dio layer, GetIt and Freezed models across ~19,000 lines of Dart, with unit and widget tests",
-        ],
-      },
     ],
-    stack: ["Java 21", "Spring Boot 3", "PostgreSQL / PostGIS", "Redis", "Flyway", "Docker", "Cloudinary", "Flutter", "Dart", "Riverpod"],
+    stack: ["Java 21", "Spring Boot 3", "PostgreSQL / PostGIS", "Redis", "Flyway", "Docker", "Cloudinary"],
     tint: "#06371F",
     diagram: {
       title: "Order lifecycle",
       steps: ["Quote", "Create", "Accept / reject", "Pickup", "In transit", "Arrival", "Completed / cancelled"],
       chips: ["guards per role", "PostGIS pricing", "16 migrations"],
+    },
+  },
+  {
+    title: "Ananse Platform",
+    category: "Client work · Video transcription · Spring Boot backend",
+    description:
+      "A subscription platform that turns video into captions and transcripts, and outputs them in the Ananse Stroke script, a writing system created by the Ananse Stroke Foundation. I built the backend.",
+    built: [
+      {
+        heading: "Backend — Java, Spring Boot, PostgreSQL, Node.js, Python",
+        items: [
+          "Transcription pipeline: uploads go to a background worker that extracts the audio and sends it to a Python Whisper service over HTTP, with clear job statuses and queuing through a transactional outbox",
+          "Failed jobs are re-queued with a new outbox row, so no work is lost",
+          "A small Node.js service wraps the Foundation's engine to convert English cues into Ananse tokens, with request and response shapes fixed in a shared contract that both the converter's and the backend's tests check",
+          "Transcript exports to SRT, VTT, TXT and PDF, each built in the workspace it was requested for",
+          "Subscription plans with a self-renewing free tier and admin-set limits (file size, length, export formats); plan changes apply at each subscriber's next billing period, so limits never change mid-period",
+          "Organisations and roles: everyone can view content, only the uploader, an admin or the owner can edit it, and accounts can be suspended",
+          "Migration integration tests and a demo runbook; containerised with Docker, the audio worker running from the same codebase under a separate profile; private networks only and user content never logged",
+        ],
+      },
+    ],
+    stack: ["Java", "Spring Boot", "PostgreSQL", "Node.js", "Python (Whisper)", "Docker"],
+    tint: "#2b1f4a",
+    diagram: {
+      title: "Transcription pipeline",
+      steps: ["Video upload", "Outbox queue", "Audio extraction", "Whisper transcription", "Ananse conversion", "SRT / VTT / TXT / PDF"],
+      chips: ["transactional outbox", "re-queue on failure", "shared contract tests"],
     },
   },
   {
@@ -142,6 +162,50 @@ const FlowDiagram = ({ tint, diagram }: { tint: string; diagram: Product["diagra
   </div>
 );
 
+// the long "what I built" lists stay folded away until the reader asks for them
+const Details = ({ built }: { built: Product["built"] }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-6">
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id="project-details"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="overflow-hidden"
+          >
+            {built.map((group) => (
+              <div key={group.heading} className="pb-2">
+                <h4 className="text-sm font-semibold">{group.heading}</h4>
+                <ul className="mt-3 space-y-2.5">
+                  {group.items.map((item) => (
+                    <li key={item} className="flex gap-3 leading-relaxed text-muted">
+                      <span className="mt-2.5 h-px w-3 shrink-0 bg-accent" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className={`inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-medium transition hover:border-ink ${open ? "mt-4" : ""}`}
+      >
+        {open ? "Show less" : "Read more"}
+        <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+    </div>
+  );
+};
+
 const Projects = () => {
   return (
     <section id="work" className="border-t border-line py-24">
@@ -160,19 +224,7 @@ const Projects = () => {
                   <h3 className="mt-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{project.title}</h3>
                   <p className="mt-4 leading-relaxed text-muted">{project.description}</p>
 
-                  {project.built.map((group) => (
-                    <div key={group.heading}>
-                      <h4 className="mt-8 text-sm font-semibold">{group.heading}</h4>
-                      <ul className="mt-3 space-y-2.5">
-                        {group.items.map((item) => (
-                          <li key={item} className="flex gap-3 leading-relaxed text-muted">
-                            <span className="mt-2.5 h-px w-3 shrink-0 bg-accent" />
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
+                  <Details built={project.built} />
 
                   <p className="mt-6 font-mono text-xs leading-6 text-muted">{project.stack.join(" / ")}</p>
                 </div>

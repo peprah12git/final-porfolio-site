@@ -5,6 +5,7 @@ import { Download, Moon, Sun } from "lucide-react";
 interface NavbarProps {
   darkMode: boolean;
   toggleDarkMode: () => void;
+  onOpenCv: () => void;
 }
 
 const links = [
@@ -21,7 +22,7 @@ const ghanaTime = new Intl.DateTimeFormat("en-GB", {
   minute: "2-digit",
 });
 
-const Navbar = ({ darkMode, toggleDarkMode }: NavbarProps) => {
+const Navbar = ({ darkMode, toggleDarkMode, onOpenCv }: NavbarProps) => {
   const [time, setTime] = useState(() => ghanaTime.format(new Date()));
   const [active, setActive] = useState("");
   const { scrollYProgress } = useScroll();
@@ -68,14 +69,13 @@ const Navbar = ({ darkMode, toggleDarkMode }: NavbarProps) => {
               )}
             </a>
           ))}
-          <a
-            href="/Mensah_Peprah_Emmanuel_CV.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={onOpenCv}
             className="ml-1 inline-flex items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-sm font-medium text-paper transition hover:bg-accent hover:text-white"
           >
             CV <Download className="h-3.5 w-3.5" />
-          </a>
+          </button>
           <button
             onClick={toggleDarkMode}
             aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}

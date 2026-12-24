@@ -1,12 +1,16 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Award, ArrowUpRight, GraduationCap, Users } from "lucide-react";
+import { Award, ArrowUpRight, Eye, GraduationCap, Users } from "lucide-react";
 import Reveal from "./Reveal";
+import DocModal from "./DocModal";
 
-const honours: { title: string; detail: string; url?: string }[] = [
-  { title: "AWS Certified Cloud Practitioner", detail: "Amazon Web Services" },
-  { title: "Foundations of Cybersecurity", detail: "Google" },
-  { title: "AI Career Essentials (AiCE)", detail: "ALX" },
-  { title: "Oracle Data Management Foundations Associate", detail: "Oracle" },
+// `file` is the certificate's PDF or image in /public/certificates, e.g. "/certificates/aws-cloud-practitioner.pdf".
+// Certifications with a file get a Preview button; the rest are listed as plain text.
+const honours: { title: string; detail: string; url?: string; file?: string }[] = [
+  { title: "AWS Certified Cloud Practitioner", detail: "Amazon Web Services", file: "/certificates/aws-cloud-practitioner.png", url: "https://www.credly.com/badges/407e9e9c-b5d7-4af6-ad3e-896cecc66e94/public_url" },
+  { title: "Foundations of Cybersecurity", detail: "Google", file: "" },
+  { title: "AI Career Essentials (AiCE)", detail: "ALX", file: "" },
+  { title: "Oracle Data Management Foundations Associate", detail: "Oracle", file: "" },
 ];
 
 const leadership = [
@@ -22,6 +26,14 @@ const listItem = {
 };
 
 const Education = () => {
+  const [preview, setPreview] = useState<(typeof honours)[number] | null>(null);
+  const [lastPreview, setLastPreview] = useState<(typeof honours)[number] | null>(null);
+  const shown = preview ?? lastPreview;
+  const openPreview = (item: (typeof honours)[number]) => {
+    setPreview(item);
+    setLastPreview(item);
+  };
+
   return (
     <section id="education" className="border-t border-line py-24">
       <div className="container-page">
@@ -70,7 +82,18 @@ const Education = () => {
                     ) : (
                       <p className="font-medium">{item.title}</p>
                     )}
-                    <p className="text-sm text-muted">{item.detail}</p>
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm text-muted">{item.detail}</p>
+                      {item.file && (
+                        <button
+                          type="button"
+                          onClick={() => openPreview(item)}
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 py-1 text-xs font-medium transition hover:border-ink"
+                        >
+                          <Eye className="h-3.5 w-3.5" /> Preview
+                        </button>
+                      )}
+                    </div>
                   </motion.li>
                 ))}
               </motion.ul>
@@ -98,6 +121,14 @@ const Education = () => {
           </div>
         </div>
       </div>
+      <DocModal
+        open={preview !== null}
+        onClose={() => setPreview(null)}
+        url={shown?.file ?? ""}
+        title={shown?.title ?? ""}
+        subtitle={`${shown?.detail ?? ""} • Certificate`}
+        allowDownload={false}
+      />
     </section>
   );
 };
