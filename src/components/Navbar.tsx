@@ -10,6 +10,7 @@ interface NavbarProps {
 
 const links = [
   { id: "work", label: "Work" },
+  { id: "blog", label: "Blog" },
   { id: "experience", label: "Experience", wideOnly: true },
   { id: "education", label: "Education", wideOnly: true },
   { id: "contact", label: "Contact", wideOnly: true },

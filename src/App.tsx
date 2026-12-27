@@ -9,6 +9,8 @@ import Education from "./components/Education";
 import Skills from "./components/Skills";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import Blog from "./components/Blog";
+import BlogPage from "./components/BlogPage";
 import DocModal from "./components/DocModal";
 
 function App() {
@@ -17,6 +19,27 @@ function App() {
   );
 
   const [cvOpen, setCvOpen] = useState(false);
+
+  // minimal hash routing: "#/blog" and "#/blog/<slug>" show the blog, anything else is the home page
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const blogRoute = hash.match(/^#\/blog(?:\/([\w-]+))?\/?$/);
+  const onBlog = blogRoute !== null;
+  const slug = blogRoute?.[1];
+
+  useEffect(() => {
+    if (onBlog) {
+      window.scrollTo(0, 0);
+    } else if (hash.length > 1) {
+      document.getElementById(hash.slice(1))?.scrollIntoView();
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [hash, onBlog]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
@@ -32,13 +55,20 @@ function App() {
     <div className="min-h-screen">
       <Navbar darkMode={darkMode} toggleDarkMode={() => setDarkMode(!darkMode)} onOpenCv={() => setCvOpen(true)} />
       <main>
-        <Hero onOpenCv={() => setCvOpen(true)} />
-        <Projects />
-        <Craft />
-        <Experience />
-        <Education />
-        <Skills />
-        <Contact />
+        {onBlog ? (
+          <BlogPage slug={slug} />
+        ) : (
+          <>
+            <Hero onOpenCv={() => setCvOpen(true)} />
+            <Projects />
+            <Craft />
+            <Blog />
+            <Experience />
+            <Education />
+            <Skills />
+            <Contact />
+          </>
+        )}
       </main>
       <Footer />
       <DocModal
