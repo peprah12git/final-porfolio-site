@@ -4,7 +4,6 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Projects from "./components/Projects";
 import Craft from "./components/Craft";
-import Lab from "./components/Lab";
 import Experience from "./components/Experience";
 import Education from "./components/Education";
 import Skills from "./components/Skills";
@@ -36,7 +35,6 @@ function App() {
         <Hero onOpenCv={() => setCvOpen(true)} />
         <Projects />
         <Craft />
-        <Lab />
         <Experience />
         <Education />
         <Skills />
