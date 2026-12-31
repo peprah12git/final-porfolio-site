@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 export const DEVTO_USERNAME: string = import.meta.env.VITE_DEVTO_USERNAME ?? "peprah12git";
 
 const API = "https://dev.to/api/articles";
+const LIST_API = import.meta.env.DEV ? API : "/api/articles";
 
 export interface PostSummary {
   slug: string;
@@ -45,7 +46,7 @@ async function getJson<T>(url: string): Promise<T> {
 }
 
 const fetchPosts = () =>
-  getJson<DevToArticle[]>(`${API}?username=${DEVTO_USERNAME}&per_page=30&state=all`).then((list) =>
+  getJson<DevToArticle[]>(`${LIST_API}?username=${DEVTO_USERNAME}&per_page=30&state=all`).then((list) =>
     list.map(toSummary)
   );
 
