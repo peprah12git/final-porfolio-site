@@ -76,7 +76,7 @@ function App() {
         onClose={() => setCvOpen(false)}
         url="/Mensah_Peprah_Emmanuel_CV.pdf"
         title="CV"
-        subtitle="Mensah Peprah Emmanuel • PDF"
+        subtitle="Mensah Peprah • PDF"
       />
     </div>
     </MotionConfig>

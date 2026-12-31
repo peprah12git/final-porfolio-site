@@ -92,7 +92,7 @@ const Hero = ({ onOpenCv }: { onOpenCv: () => void }) => {
       >
         <img
           src={profileImage}
-          alt="Mensah Peprah Emmanuel"
+          alt="Mensah Peprah"
           className="h-20 w-20 rounded-xl object-cover grayscale transition duration-500 hover:grayscale-0"
         />
         <p className="max-w-xl text-lg leading-relaxed text-muted">
