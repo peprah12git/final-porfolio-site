@@ -44,14 +44,10 @@ async function getJson<T>(url: string): Promise<T> {
   return res.json();
 }
 
-let listCache: Promise<PostSummary[]> | undefined;
 const fetchPosts = () =>
-  (listCache ??= getJson<DevToArticle[]>(`${API}?username=${DEVTO_USERNAME}&per_page=30&state=all`)
-    .then((list) => list.map(toSummary))
-    .catch((e) => {
-      listCache = undefined; // allow a retry next time
-      throw e;
-    }));
+  getJson<DevToArticle[]>(`${API}?username=${DEVTO_USERNAME}&per_page=30&state=all`).then((list) =>
+    list.map(toSummary)
+  );
 
 const fetchPost = async (slug: string): Promise<Post> => {
   const a = await getJson<DevToArticle>(`${API}/${DEVTO_USERNAME}/${slug}`);
